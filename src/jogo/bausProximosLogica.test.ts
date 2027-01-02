@@ -45,20 +45,20 @@ function criarBauCom(itens: Array<{ itemId: NonNullable<SlotInventario>['itemId'
   return { id, rotulo, titulo: rotulo, slots };
 }
 
-test('filtrarBausPorRaio inclui exatamente baús até 4 tiles e ordena do mais próximo ao mais distante', () => {
+test('filtrarBausPorRaio inclui exatamente baús até 12 tiles e ordena do mais próximo ao mais distante', () => {
   const baus = [
-    { id: 'longe', x: 14.01, z: 10 },
-    { id: 'borda', x: 14, z: 10 },
+    { id: 'longe', x: 22.01, z: 10 },
+    { id: 'borda', x: 22, z: 10 },
     { id: 'perto', x: 11, z: 10 },
-    { id: 'diagonal_ok', x: 12.8, z: 12.8 }, // sqrt(7.84+7.84)=3.9598
-    { id: 'diagonal_fora', x: 13, z: 13 }, // sqrt(9+9)=4.2426
+    { id: 'diagonal_ok', x: 18.4, z: 18.4 }, // sqrt(70.56+70.56)=11.8794
+    { id: 'diagonal_fora', x: 19, z: 19 }, // sqrt(81+81)=12.7279
   ];
   const filtrados = filtrarBausPorRaio(10, 10, baus, RAIO_BAUS_PROXIMOS_TILES);
   assert.deepEqual(
     filtrados.map((b) => b.id),
     ['perto', 'diagonal_ok', 'borda'],
   );
-  assert.equal(RAIO_BAUS_PROXIMOS_TILES, 4);
+  assert.equal(RAIO_BAUS_PROXIMOS_TILES, 12);
 });
 
 test('consumirIngredientesComBaus consome da mochila primeiro e depois dos baús na ordem de proximidade', () => {

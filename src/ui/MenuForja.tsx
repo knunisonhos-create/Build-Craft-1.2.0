@@ -172,14 +172,14 @@ export function MenuForja({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 px-3"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 px-3 pt-3 pb-28"
       onContextMenu={(e) => {
         e.preventDefault();
         onFechar();
       }}
     >
-      <div className="flex max-h-[88vh] w-full max-w-[796px] flex-row items-stretch justify-center gap-3">
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-orange-300/25 bg-[#0e161e]/96 p-5 text-slate-100 shadow-2xl">
+      <div className="flex max-h-[calc(100vh-128px)] w-full max-w-[min(97vw,1160px)] flex-row items-stretch justify-center gap-3">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-orange-300/25 bg-[#0e161e]/96 p-4 text-slate-100 shadow-2xl">
           <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-3">
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-400/35 bg-orange-500/15">
@@ -409,7 +409,7 @@ export function MenuForja({
             {gruposVisiveis.map((grupo) => {
               const slotsVaziosGrupo =
                 gruposVisiveis.length === 1
-                  ? Math.max(0, Math.max(12, Math.ceil(grupo.itens.length / 6) * 6) - grupo.itens.length)
+                  ? Math.max(0, Math.max(14, Math.ceil(grupo.itens.length / 7) * 7) - grupo.itens.length)
                   : 0;
               return (
                 <section key={grupo.id}>
@@ -421,7 +421,7 @@ export function MenuForja({
                       {grupo.itens.length} {grupo.itens.length === 1 ? 'item' : 'itens'}
                     </span>
                   </div>
-                  <GradeItensPadrao colunas={6}>
+                  <GradeItensPadrao colunas={7}>
                     {grupo.itens.map((rec) => {
                       const check = podeFabricarNaForja(inventario, rec, { custoZero, bausProximos });
                       return (
@@ -452,7 +452,7 @@ export function MenuForja({
           </div>
 
           {/* Painel inferior obrigatório: informações, ingredientes e botão da receita */}
-          <PainelDetalhesItemPadrao className="mt-3" alturaClassName="min-h-[196px]">
+          <PainelDetalhesItemPadrao className="mt-2.5 shrink-0" alturaClassName="min-h-[146px] max-h-[210px]">
             {saidaSelecionada ? (() => {
               const defPronto = CATALOGO_ITENS[saidaSelecionada.itemId];
               return (

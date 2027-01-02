@@ -122,14 +122,14 @@ export function MenuForno({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/55 px-3"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/55 px-3 pt-3 pb-28"
       onContextMenu={(e) => {
         e.preventDefault();
         onFechar();
       }}
     >
-      <div className="flex w-full max-w-[580px] flex-row items-stretch justify-center gap-3">
-        <div className="flex min-w-0 flex-1 flex-col rounded-2xl border border-amber-300/30 bg-[#0e161e]/96 p-5 text-slate-100 shadow-2xl">
+      <div className="flex max-h-[calc(100vh-128px)] w-full max-w-[min(97vw,920px)] flex-row items-stretch justify-center gap-3">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-amber-300/30 bg-[#0e161e]/96 p-4 text-slate-100 shadow-2xl">
           <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
             <div className="flex items-center gap-2.5">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-amber-300/35 bg-[#1b242e]">
@@ -168,7 +168,7 @@ export function MenuForno({
           </div>
 
           {/* Grades padrão somente-ícone agrupadas por categoria e aplicação */}
-          <div className="space-y-3 rounded-lg border border-white/10 bg-[#121c26]/90 p-3">
+          <div className="scroll-fino min-h-0 flex-1 space-y-3 overflow-y-auto rounded-lg border border-white/10 bg-[#121c26]/90 p-3">
             {gruposReceitas.map((grupo) => (
               <section key={grupo.id}>
                 <div className="mb-1.5 flex items-center justify-between border-b border-white/10 pb-1">
@@ -179,7 +179,7 @@ export function MenuForno({
                     {grupo.itens.length} {grupo.itens.length === 1 ? 'item' : 'itens'}
                   </span>
                 </div>
-                <GradeItensPadrao colunas={4}>
+                <GradeItensPadrao colunas={6}>
                   {grupo.itens.map((rec) => {
                     const recMax = maxFabricavelReceitaComBaus(inventario, rec, { custoZero, bausProximos });
                     const recId = rec.id as ReceitaFornoSimplesId;
@@ -204,7 +204,7 @@ export function MenuForno({
           </div>
 
           {/* Painel inferior obrigatório: detalhes, ingredientes e botão */}
-          <PainelDetalhesItemPadrao className="mt-3" alturaClassName="min-h-[198px]">
+          <PainelDetalhesItemPadrao className="mt-2.5 shrink-0" alturaClassName="min-h-[150px] max-h-[210px]">
             {saidaSel ? (
               <div className="flex h-full flex-col justify-between gap-3">
                 <div className="flex items-start gap-3">

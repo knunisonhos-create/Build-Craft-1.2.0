@@ -63,8 +63,12 @@ export function MenuFogueira({
     RECEITAS_FOGUEIRA.find((r) => r.id === receitaSelId) ?? RECEITAS_FOGUEIRA[0] ?? null;
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 px-4">
-      <div className="w-full max-w-md rounded-2xl border border-[#f4c668]/40 bg-[#0e161e]/95 p-5 shadow-2xl">
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 px-4 pt-3 pb-28">
+      <div
+        className={`flex max-h-[calc(100vh-128px)] w-full flex-col overflow-hidden rounded-2xl border border-[#f4c668]/40 bg-[#0e161e]/95 p-4 shadow-2xl ${
+          aba === 'preparo' ? 'max-w-[min(96vw,860px)]' : 'max-w-md'
+        }`}
+      >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-400/35 bg-amber-500/15 text-amber-300">
@@ -168,7 +172,7 @@ export function MenuFogueira({
             </div>
 
             {/* Grades Y×Y agrupadas por categoria e aplicação (somente ícone e quantidade) */}
-            <div className="scroll-fino max-h-[240px] space-y-3 overflow-y-auto rounded-lg border border-white/10 bg-[#121c26]/90 p-3">
+            <div className="scroll-fino max-h-[220px] space-y-3 overflow-y-auto rounded-lg border border-white/10 bg-[#121c26]/90 p-3">
               {gruposReceitas.map((grupo) => (
                 <section key={grupo.id}>
                   <div className="mb-1.5 flex items-center justify-between border-b border-white/10 pb-1">
@@ -179,7 +183,7 @@ export function MenuFogueira({
                       {grupo.itens.length} {grupo.itens.length === 1 ? 'item' : 'itens'}
                     </span>
                   </div>
-                  <GradeItensPadrao colunas={4}>
+                  <GradeItensPadrao colunas={6}>
                     {grupo.itens.map((r) => {
                       const check = podeAssarNaFogueira(inventario, r, estado.acesa, { bausProximos });
                       return (
@@ -200,7 +204,7 @@ export function MenuFogueira({
             </div>
 
             {/* Painel inferior obrigatório: detalhes, ingredientes e botão Assar */}
-            <PainelDetalhesItemPadrao className="mt-3" alturaClassName="min-h-[164px]">
+            <PainelDetalhesItemPadrao className="mt-2.5 shrink-0" alturaClassName="min-h-[144px] max-h-[196px]">
               {receitaAtiva ? (() => {
                 const check = podeAssarNaFogueira(inventario, receitaAtiva, estado.acesa, { bausProximos });
                 const temIng = contarItemComBaus(inventario, bausProximos, receitaAtiva.ingredienteId);

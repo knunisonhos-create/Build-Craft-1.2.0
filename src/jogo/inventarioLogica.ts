@@ -80,6 +80,7 @@ export type TipoItemId =
   | 'semente'
   | 'fibra_grama'
   | 'terra_seca'
+  | 'areia'
   | 'pedra'
   | 'madeira'
   | 'carne_crua'
@@ -655,6 +656,17 @@ export const CATALOGO_ITENS: Record<TipoItemId, DefinicaoItem> = {
     maxStack: 99,
     cor: '#9c714a',
     descricao: 'Argila natural extraída na beira do rio. 4 un. são usadas para fabricar 1 tijolo de argila no forno simples.',
+  },
+  areia: {
+    id: 'areia',
+    nome: 'Areia',
+    categoria: 'recurso',
+    categoriaEconomia: 'pedra',
+    valorBase: 1,
+    peso: 0.4,
+    maxStack: 99,
+    cor: '#e6cb8a',
+    descricao: 'Areia fina e dourada coletada com a pá sobre terreno árido ou desértico.',
   },
   pedra: {
     id: 'pedra',
@@ -6238,8 +6250,45 @@ const TILES_TERRA_COLETAVEL = new Set<string>([
   'turfa',
 ]);
 
+const TILES_AREIA_DESERTO_COLETAVEL = new Set<string>([
+  'areia_clara',
+  'areia_dourada',
+  'areia_vermelha',
+  'areia_compactada',
+  'terra_salgada',
+  'duna_baixa',
+  'duna_alta',
+  'crista_de_duna',
+  'vale_entre_dunas',
+  'arbusto_seco',
+  'cacto_isolado',
+  'cactos_agrupados',
+]);
+
+export type TipoColetaPa = 'terra_seca' | 'areia';
+
 export function ehTileDeTerra(tileId: string): boolean {
   return TILES_TERRA_COLETAVEL.has(tileId);
+}
+
+export function ehTileDeAreiaDeserto(tileId: string): boolean {
+  return TILES_AREIA_DESERTO_COLETAVEL.has(tileId);
+}
+
+/**
+ * Classifica o recurso coletável com a pá para um dado tile do terreno.
+ * Areia é coletada apenas em terrenos áridos/desérticos; argila/terra em solos de terra/lama.
+ */
+export function classificarTipoColetaPa(tileId: string): TipoColetaPa | null {
+  if (TILES_AREIA_DESERTO_COLETAVEL.has(tileId)) return 'areia';
+  if (TILES_TERRA_COLETAVEL.has(tileId)) return 'terra_seca';
+  return null;
+}
+
+/** Retorna verdadeiro se o item equipado for uma pá. */
+export function ehPa(itemId: TipoItemId | null | undefined): boolean {
+  if (!itemId) return false;
+  return CATALOGO_ITENS[itemId]?.tipoFerramenta === 'pa';
 }
 
 

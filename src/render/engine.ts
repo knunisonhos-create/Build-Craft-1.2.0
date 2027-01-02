@@ -209,9 +209,11 @@ import {
 } from '../jogo/recursosForjasLogica';
 import {
   CATALOGO_ITENS,
-  ehTileDeTerra,
+  classificarTipoColetaPa,
+  ehPa,
   ehEstacaoPosicionavel,
   type TipoBlocoConstrucao,
+  type TipoColetaPa,
   type TipoEstacaoPosicionavel,
   type TipoItemConstrucao,
   type TipoItemId,
@@ -348,6 +350,7 @@ import {
 } from '../jogo/eventosNoturnosLogica';
 import { encontrarCaminhoTiles } from '../jogo/pathfinderTiles';
 import { ControladorSinalCeu } from './sinalCeu';
+import { IndicadorPa3D } from './indicadorPa';
 import { RAIO_PLANO_VILA, RAIO_PLANO_ACAMPAMENTO, alturaNaLaje } from '../jogo/iaVilaLogica';
 import {
   ErroInicializacaoWebGL,
@@ -385,7 +388,7 @@ export interface ViewportMinimap {
 
 export type AlvoMiraFP =
   | { tipo: 'nenhum' }
-  | { tipo: 'terra'; gx: number; gz: number }
+  | { tipo: 'terra'; gx: number; gz: number; tipoColeta: TipoColetaPa }
   | { tipo: 'grama'; id: number }
   | { tipo: 'recurso_chao'; id: number; subtipo: SubtipoRecursoChao }
   | { tipo: 'drop'; id: number; itemId: TipoItemId; quantidade: number }
@@ -549,7 +552,7 @@ export interface CallbacksEngine {
   onVerificarEspacoNodo?: (drops: DropColeta[]) => boolean;
   onColetarDropsNodo?: (drops: DropColeta[], nomeNodo: string) => void;
   onAvisoColeta?: (mensagem: string) => void;
-  onColetarTerra?: (gx: number, gz: number) => void;
+  onColetarTerra?: (gx: number, gz: number, tipoColeta: TipoColetaPa) => void;
   onColetarGrama?: () => boolean;
   onColetarRecursoChao?: (subtipo: SubtipoRecursoChao) => boolean;
   onColetarDrop?: (itemId: TipoItemId, quantidade: number) => boolean;
@@ -1211,6 +1214,8 @@ export class EngineIlha {
   private readonly placasPerigo = new GerenciadorPlacasPerigo();
   private readonly pontesEstrada = new GerenciadorPontesEstrada();
   private sinalCeu!: ControladorSinalCeu;
+  private indicadorPa!: IndicadorPa3D;
+  private readonly dirForwardPa = new THREE.Vector3();
   private multDanoBencao = 1;
   private eventoNoturno: EstadoEventosNoturnos | null = null;
   private recursosFogueiraSacrificio: RecursosFogueiraPadrao | null = null;
@@ -1508,6 +1513,7 @@ export class EngineIlha {
     this.scene.add(this.placasPerigo.grupo);
     this.scene.add(this.pontesEstrada.grupo);
     this.sinalCeu = new ControladorSinalCeu(this.scene);
+    this.indicadorPa = new IndicadorPa3D(this.scene);
     this.scene.add(this.peixes.grupo);
     this.scene.add(this.boiaPesca.grupo);
     this.scene.add(this.projeteis.grupo);
@@ -4833,12 +4839,12 @@ export class EngineIlha {
       return true;
     }
 
-    // 3. Coleta de terra seca com a pá de madeira apontando para um chão de terra
-    if (!emCombateClique && this.armaEquipadaAtual === 'pa_madeira') {
+    // 3. Coleta de argila/terra seca ou areia (deserto) com a pá
+    if (!emCombateClique && ehPa(this.armaEquipadaAtual)) {
       const tileTerra = this.obterTileTerraAlcancavel(clientX, clientY, usarCentro);
       if (tileTerra) {
         const agoraMs = performance.now();
-        const paramsPa = obterParametrosAtaqueArma('pa_madeira');
+        const paramsPa = obterParametrosAtaqueArma(this.armaEquipadaAtual ?? 'pa_madeira');
         if (agoraMs < this.proxAtaquePermitidoMs) return true;
         if (!this.cameraFP.consumirEnergia(paramsPa.custoEnergia)) {
           this.callbacks.onAvisoColeta?.('Sem energia! Coma ou descanse para agir.');
@@ -4848,7 +4854,7 @@ export class EngineIlha {
         this.proxAtaquePermitidoMs = agoraMs + (paramsPa.cooldownSeg * 1000) / velPa;
         if (this.armaFP.dispararAtaque(velPa)) {
           this.callbacks.onAtaqueArma?.();
-          this.callbacks.onColetarTerra?.(tileTerra[0], tileTerra[1]);
+          this.callbacks.onColetarTerra?.(tileTerra.gx, tileTerra.gz, tileTerra.tipoColeta);
         }
         return true;
       }
@@ -5285,7 +5291,7 @@ export class EngineIlha {
     clientX: number,
     clientY: number,
     usarCentro: boolean,
-  ): [number, number] | null {
+  ): { gx: number; gz: number; tipoColeta: TipoColetaPa } | null {
     const m = this.mapaAtual;
     if (!m) return null;
     const tile = this.cameraFP.obterTileNaTela(clientX, clientY, usarCentro);
@@ -5300,8 +5306,9 @@ export class EngineIlha {
 
     const info = this.montarInfoTile(gx, gz);
     if (!info || info.ehAgua) return null;
-    if (!ehTileDeTerra(info.tileId)) return null;
-    return [gx, gz];
+    const tipoColeta = classificarTipoColetaPa(info.tileId);
+    if (!tipoColeta) return null;
+    return { gx, gz, tipoColeta };
   }
 
   /**
@@ -5951,13 +5958,18 @@ export class EngineIlha {
       }
     }
 
-    if (!emCombateMira && this.armaEquipadaAtual === 'pa_madeira') {
+    if (!emCombateMira && ehPa(this.armaEquipadaAtual)) {
       const tileTerra = this.obterTileTerraAlcancavel(0, 0, true);
       if (tileTerra) {
-        const chave = `terra:${tileTerra[0]},${tileTerra[1]}`;
+        const chave = `terra:${tileTerra.tipoColeta}:${tileTerra.gx},${tileTerra.gz}`;
         if (this.ultimoAlvoMiraChave !== chave) {
           this.ultimoAlvoMiraChave = chave;
-          this.callbacks.onAlvoMiraChange({ tipo: 'terra', gx: tileTerra[0], gz: tileTerra[1] });
+          this.callbacks.onAlvoMiraChange({
+            tipo: 'terra',
+            gx: tileTerra.gx,
+            gz: tileTerra.gz,
+            tipoColeta: tileTerra.tipoColeta,
+          });
         }
         return;
       }
@@ -10428,6 +10440,35 @@ export class EngineIlha {
     if (emFP && !pausado) {
       this.atualizarAlvoMira(agora);
     }
+    if (
+      emFP &&
+      modoNormal &&
+      !pausado &&
+      this.mapaAtual &&
+      ehPa(this.armaEquipadaAtual) &&
+      !this.construcao.ativo
+    ) {
+      const mapaPa = this.mapaAtual;
+      this.cameraFP.camera.getWorldDirection(this.dirForwardPa);
+      this.indicadorPa.atualizar({
+        tempo: this.tempoAcumulado,
+        jogadorX: this.cameraFP.posicao.x,
+        jogadorZ: this.cameraFP.posicao.z,
+        forwardX: this.dirForwardPa.x,
+        forwardZ: this.dirForwardPa.z,
+        tamanhoMapa: mapaPa.tamanho,
+        obterTileId: (gx, gz) => {
+          const i = gz * mapaPa.tamanho + gx;
+          if (mapaPa.tipoAgua[i] !== 0) return null;
+          const tDef = LISTA_TILES[mapaPa.tile[i]];
+          if (!tDef || tDef.ehAgua) return null;
+          return tDef.id;
+        },
+        obterAltura: (sx, sz) => this.amostrarMundoCriatura(sx, sz)?.altura ?? 0,
+      });
+    } else {
+      this.indicadorPa.ocultar();
+    }
     if (emFP && this.construcao.ativo && this.mapaAtual) {
       if (this.itemModoConstrucao === null || ehEstacaoPosicionavel(this.itemModoConstrucao)) {
         this.atualizarPreviewEstacao();
@@ -11286,6 +11327,7 @@ export class EngineIlha {
     this.forjas.dispose();
     this.placasPerigo.dispose();
     this.sinalCeu?.dispose();
+    this.indicadorPa?.dispose();
     this.removerFogueiraSacrificio();
     this.encerrarLobisomemDisfarcado();
     this.recursosFogueiraSacrificio?.dispose();

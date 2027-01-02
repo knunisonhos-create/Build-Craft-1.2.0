@@ -211,7 +211,7 @@ export const MenuLojaVila: React.FC<MenuLojaVilaProps> = ({
       ? (itensVendaveis.find((v) => String(v.idx) === selecionadoId) ?? gruposVenda[0]?.itens[0] ?? null)
       : null;
 
-  const colunasCompra = semRolagem && ofertasCompra.length <= 3 ? 3 : 6;
+  const colunasCompra = semRolagem && ofertasCompra.length <= 3 ? 3 : 7;
 
   const tituloLoja =
     tituloCustomizado ??
@@ -219,7 +219,7 @@ export const MenuLojaVila: React.FC<MenuLojaVilaProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 px-4 pt-3 pb-28"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onFechar();
       }}
@@ -228,7 +228,7 @@ export const MenuLojaVila: React.FC<MenuLojaVilaProps> = ({
         onFechar();
       }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-amber-300/30 bg-[#0e161e]/96 text-slate-100 shadow-2xl">
+      <div className="flex max-h-[calc(100vh-128px)] w-full max-w-[min(97vw,1080px)] flex-col overflow-hidden rounded-2xl border border-amber-300/30 bg-[#0e161e]/96 text-slate-100 shadow-2xl">
         {/* Cabeçalho */}
         <div className="flex items-center justify-between border-b border-white/10 bg-[#0b1219]/90 px-5 py-3.5">
           <div className="flex items-center gap-3">
@@ -328,7 +328,7 @@ export const MenuLojaVila: React.FC<MenuLojaVilaProps> = ({
                         0,
                         (semRolagem
                           ? Math.max(colunasCompra, Math.ceil(grupo.itens.length / colunasCompra) * colunasCompra)
-                          : Math.max(SLOTS_GRADE_MIN_COMPRA, Math.ceil(grupo.itens.length / 6) * 6)) -
+                          : Math.max(SLOTS_GRADE_MIN_COMPRA, Math.ceil(grupo.itens.length / 7) * 7)) -
                           grupo.itens.length,
                       )
                     : 0;
@@ -379,7 +379,7 @@ export const MenuLojaVila: React.FC<MenuLojaVilaProps> = ({
                 gruposVenda.length === 1
                   ? Math.max(
                       0,
-                      Math.max(SLOTS_GRADE_MIN_VENDA, Math.ceil(grupo.itens.length / 6) * 6) -
+                      Math.max(SLOTS_GRADE_MIN_VENDA, Math.ceil(grupo.itens.length / 7) * 7) -
                         grupo.itens.length,
                     )
                   : 0;
@@ -393,7 +393,7 @@ export const MenuLojaVila: React.FC<MenuLojaVilaProps> = ({
                       {grupo.itens.length} {grupo.itens.length === 1 ? 'item' : 'itens'}
                     </span>
                   </div>
-                  <GradeItensPadrao colunas={6}>
+                  <GradeItensPadrao colunas={7}>
                     {grupo.itens.map((entry) => {
                       const loteMin = ehItemVendaLoteMinimo(entry.slot.itemId);
                       const semLote = loteMin && entry.slot.quantidade < QTD_POR_MOEDA_LOTE_MINIMO;
@@ -427,8 +427,8 @@ export const MenuLojaVila: React.FC<MenuLojaVilaProps> = ({
         </div>
 
         {/* Painel inferior obrigatório: todas as informações e botões de compra/venda */}
-        <div className="px-4 pb-4">
-          <PainelDetalhesItemPadrao alturaClassName="h-[212px]">
+        <div className="shrink-0 px-4 pb-3.5">
+          <PainelDetalhesItemPadrao alturaClassName="min-h-[156px] max-h-[192px]">
             {aba === 'comprar' ? (
               ofertaAtiva ? (() => {
                 const def = CATALOGO_ITENS[ofertaAtiva.itemId];

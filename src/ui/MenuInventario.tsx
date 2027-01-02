@@ -405,7 +405,7 @@ export function MenuInventario({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/55 px-4 pb-24 pt-4"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/55 px-4 pb-28 pt-3"
       onContextMenu={(e) => {
         e.preventDefault();
         onFechar();
@@ -413,7 +413,7 @@ export function MenuInventario({
     >
       <div
         data-janela-inventario="tamanho-maximo-fixo"
-        className="flex h-[min(92vh,760px)] w-[min(97vw,1280px)] max-h-[calc(100vh-116px)] flex-col overflow-hidden rounded-2xl border border-slate-200/15 bg-[#0e161e]/96 p-4 text-slate-100 shadow-2xl sm:p-5"
+        className="flex h-[min(92vh,760px)] w-[min(97vw,1280px)] max-h-[calc(100vh-128px)] flex-col overflow-hidden rounded-2xl border border-slate-200/15 bg-[#0e161e]/96 p-4 text-slate-100 shadow-2xl sm:p-5"
       >
         <div className="mb-3 flex items-center justify-between border-b border-white/10 pb-2.5">
           <h2 className="font-display text-xl font-semibold tracking-wide text-[#f4c668]">

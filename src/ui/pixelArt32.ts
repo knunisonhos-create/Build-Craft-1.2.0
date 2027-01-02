@@ -108,6 +108,22 @@ const pTerra = (r: RampaCor, seed: number) =>
     t.linha(11, 13, 17, 11, r[4]);
   });
 
+const pAreia = (r: RampaCor, seed: number) =>
+  criarSprite((t) => {
+    // Monte fino de areia dourada do deserto com grãos brilhantes
+    t.poligono([[3, 24], [10, 14], [16, 9], [22, 14], [29, 24], [16, 26]], r, seed);
+    t.linha(12, 13, 16, 10, r[4]);
+    t.linha(16, 10, 21, 15, r[3]);
+    t.linha(8, 22, 15, 24, r[1]);
+    t.linha(17, 24, 25, 23, r[0]);
+    t.px(12, 18, r[4]);
+    t.px(18, 17, r[4]);
+    t.px(15, 20, r[3]);
+    t.px(21, 21, r[3]);
+    t.px(9, 21, r[2]);
+    t.px(24, 22, r[1]);
+  });
+
 const pCarvao = () =>
   criarSprite((t) => {
     t.poligono([[7, 20], [11, 9], [20, 7], [26, 16], [22, 25], [11, 26]], RAMPA.carvao, 101);
@@ -1006,6 +1022,7 @@ const SPRITES_BASE_32: Record<TipoItemId, SpritePixelArtDef> = {
 
   // === Minérios, barras, pedras, cristais ===
   terra_seca: pTerra(RAMPA.terra, 555),
+  areia: pAreia(RAMPA.areia, 554),
   pedra: pRocha(RAMPA.pedra, 556),
   silex: pSilex(),
   carvao: pCarvao(),

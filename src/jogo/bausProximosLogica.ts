@@ -9,7 +9,8 @@ import {
   type TipoItemId,
 } from './inventarioLogica';
 
-export const RAIO_BAUS_PROXIMOS_TILES = 4;
+/** Raio máximo em metros/tiles entre a estação de produção e um baú para usar seus itens. */
+export const RAIO_BAUS_PROXIMOS_TILES = 12;
 
 export interface BauPosicionadoReferencia {
   id: string;

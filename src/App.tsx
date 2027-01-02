@@ -3940,7 +3940,7 @@ export default function App() {
           if (!fornosRef.current[fornoId]) return;
           setFornoAbertoId(fornoId);
         },
-        onColetarTerra: () => {
+        onColetarTerra: (_gx, _gz, tipoColeta = 'terra_seca') => {
           if (
             dormindoRef.current ||
             inventarioAbertoRef.current ||
@@ -3952,7 +3952,9 @@ export default function App() {
           ) {
             return;
           }
-          const add = adicionarItemNaMochila(inventarioRef.current, 'terra_seca', 1);
+          const itemId = tipoColeta === 'areia' ? 'areia' : 'terra_seca';
+          const rotulo = tipoColeta === 'areia' ? 'Areia' : 'Argila';
+          const add = adicionarItemNaMochila(inventarioRef.current, itemId, 1);
           if (add.adicionados <= 0) {
             tocarSfxUi('denied');
             mostrarAvisoHud('Mochila cheia');
@@ -3961,7 +3963,7 @@ export default function App() {
           tocarSfxUi('gather');
           let invAtual = add.inv;
           let ganhouMinhoca = false;
-          if (Math.random() < CHANCE_MINHOCA_AO_CAVAR) {
+          if (itemId === 'terra_seca' && Math.random() < CHANCE_MINHOCA_AO_CAVAR) {
             const addM = adicionarItemNaMochila(invAtual, 'minhoca', 1);
             if (addM.adicionados > 0) {
               invAtual = addM.inv;
@@ -3970,7 +3972,7 @@ export default function App() {
           }
           inventarioRef.current = invAtual;
           setInventario(invAtual);
-          mostrarAvisoHud(ganhouMinhoca ? '+1 un. Terra seca · +1 Minhoca!' : '+1 un. Terra seca');
+          mostrarAvisoHud(ganhouMinhoca ? `+1 un. ${rotulo} · +1 Minhoca!` : `+1 un. ${rotulo}`);
         },
         onColetarGrama: () => {
           if (
@@ -7947,7 +7949,10 @@ export default function App() {
             alvoMira.tipo !== 'nenhum' &&
             !(alvoMira.tipo === 'agua_pesca' && alvoMira.pescando) && (
               <div className="pointer-events-none fixed bottom-[196px] left-1/2 z-30 -translate-x-1/2 rounded-lg border border-amber-300/35 bg-[#0e161e]/85 px-3 py-1.5 text-center text-xs font-medium text-amber-100 shadow-lg">
-                {alvoMira.tipo === 'terra' && 'Clique esquerdo: Coletar terra seca'}
+                {alvoMira.tipo === 'terra' &&
+                  (alvoMira.tipoColeta === 'areia'
+                    ? 'Clique esquerdo: Coletar areia'
+                    : 'Clique esquerdo: Coletar argila')}
                 {alvoMira.tipo === 'grama' && 'Clique esquerdo: Coletar grama'}
                 {alvoMira.tipo === 'recurso_chao' &&
                   (alvoMira.subtipo === 'pedra'
