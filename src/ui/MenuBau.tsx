@@ -50,13 +50,13 @@ export function MenuBau({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/55 px-4"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-black/55 px-4 pt-3 pb-28"
       onContextMenu={(e) => {
         e.preventDefault();
         onFechar();
       }}
     >
-      <div className="w-full max-w-4xl rounded-xl border border-amber-300/25 bg-[#0e161e]/96 p-5 text-slate-100 shadow-2xl">
+      <div className="flex max-h-[calc(100vh-128px)] w-full max-w-[min(97vw,1060px)] flex-col overflow-hidden rounded-xl border border-amber-300/25 bg-[#0e161e]/96 p-4 text-slate-100 shadow-2xl">
         <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
           <div>
             <h2 className="font-display text-lg font-semibold tracking-wide text-[#f4c668]">
@@ -104,8 +104,8 @@ export function MenuBau({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {/* Esquerda: Baú (grade somente-ícone) */}
+        <div className="scroll-fino grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-y-auto md:grid-cols-2">
+          {/* Esquerda: Baú (grade 6×4 = 24 espaços, somente-ícone) */}
           <div className="rounded-lg border border-white/10 bg-[#121c26]/90 p-3">
             <div className="mb-2 flex items-center justify-between text-xs">
               <span className="font-semibold uppercase tracking-wide text-[#f4c668]">Baú</span>
@@ -113,14 +113,14 @@ export function MenuBau({
                 {bau.filter(Boolean).length}/{bau.length}
               </span>
             </div>
-            <GradeItensPadrao colunas={4}>
+            <GradeItensPadrao colunas={6}>
               {bau.map((slot, idx) => (
                 <SlotItemPadrao
                   key={idx}
                   itemId={slot?.itemId ?? null}
                   quantidade={slot?.quantidade ?? null}
                   selecionado={origemSel === 'bau' && slotSel === idx}
-                  tamanhoIconeClassName="h-11 w-11"
+                  tamanhoIconeClassName="h-10 w-10"
                   onClick={() => {
                     setOrigemSel('bau');
                     setSlotSel(idx);
@@ -165,7 +165,7 @@ export function MenuBau({
         </div>
 
         {/* Painel inferior padrão: todas as informações e ações do item selecionado */}
-        <PainelDetalhesItemPadrao className="mt-4" alturaClassName="min-h-[126px]">
+        <PainelDetalhesItemPadrao className="mt-3 shrink-0" alturaClassName="min-h-[126px]">
           {slotAtivo && defAtiva ? (
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-start gap-3">

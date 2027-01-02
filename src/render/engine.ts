@@ -3191,8 +3191,49 @@ export class EngineIlha {
     usarCentro: boolean,
   ): [number, number] {
     const metade = this.mapaAtual ? this.mapaAtual.tamanho * 0.5 : 0;
-    const tile = this.cameraFP.obterTileNaTela(clientX, clientY, usarCentro);
-    if (tile) return tile;
+
+    // Permite mirar e posicionar diretamente sobre um tile já construído
+    if (usarCentro) {
+      this.ndcInteracao.set(0, 0);
+    } else {
+      const rect = this.renderer.domElement.getBoundingClientRect();
+      this.ndcInteracao.set(
+        ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1,
+        -((clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1,
+      );
+    }
+    this.raycasterInteracao.setFromCamera(this.ndcInteracao, this.cameraFP.camera);
+    const hitBloco = this.construcao.intersecarBlocoConstruido(
+      this.raycasterInteracao.ray.origin,
+      this.raycasterInteracao.ray.direction,
+      28,
+    );
+
+    const tileTerreno = this.cameraFP.obterTileNaTela(clientX, clientY, usarCentro);
+    if (hitBloco) {
+      // Nudge leve para dentro da face atingida garante o tile exato ao mirar no topo ou lateral
+      const px = hitBloco.point.x - hitBloco.normal.x * 0.05;
+      const pz = hitBloco.point.z - hitBloco.normal.z * 0.05;
+      const tileBloco: [number, number] = [
+        Math.floor(px + metade),
+        Math.floor(pz + metade),
+      ];
+      if (!tileTerreno) return tileBloco;
+      // Usa o tile do bloco construído quando estiver mais próximo que o terreno natural
+      const tx = tileTerreno[0] - metade + 0.5;
+      const tz = tileTerreno[1] - metade + 0.5;
+      const ty = this.amostrarMundoCriatura(tx, tz)?.altura ?? 0;
+      const distTerreno = Math.hypot(
+        tx - this.raycasterInteracao.ray.origin.x,
+        ty - this.raycasterInteracao.ray.origin.y,
+        tz - this.raycasterInteracao.ray.origin.z,
+      );
+      if (hitBloco.distance <= distTerreno + 0.55) {
+        return tileBloco;
+      }
+    }
+
+    if (tileTerreno) return tileTerreno;
     this.cameraFP.obterFrenteHorizontal(this.frenteFPTemp);
     return [
       Math.floor(this.cameraFP.posicao.x + this.frenteFPTemp.x * 3.2 + metade),

@@ -1285,7 +1285,7 @@ export function MenuInventario({
             </div>
           </div>
 
-          {/* BAÚ PRÓXIMO ABERTO AUTOMATICAMENTE (raio de 4 tiles) */}
+          {/* BAÚ PRÓXIMO ABERTO AUTOMATICAMENTE (raio de 12 tiles) */}
           {bauAtivoProximo && (() => {
             const bauHoverValido =
               bauSlotHover !== null &&
@@ -1306,7 +1306,7 @@ export function MenuInventario({
                 data-painel-bau-proximo={bauAtivoProximo.id}
                 className="flex min-h-0 flex-col justify-between gap-2.5 rounded-lg border border-amber-300/25 bg-[#121c26]/90 p-3 md:col-span-2 xl:col-span-1"
               >
-                <div className="min-h-0 xl:flex-1 xl:overflow-hidden">
+                <div className="scroll-fino min-h-0 overflow-y-auto xl:flex-1">
                   <div className="mb-2.5 flex items-center justify-between gap-2 text-sm">
                     <div className="min-w-0">
                       <span className="font-bold uppercase tracking-wide text-[#f4c668]">
@@ -1337,14 +1337,14 @@ export function MenuInventario({
                     </div>
                   </div>
 
-                  <GradeItensPadrao colunas={4}>
+                  <GradeItensPadrao colunas={6}>
                     {bauAtivoProximo.slots.map((slot, idx) => (
                       <SlotItemPadrao
                         key={idx}
                         itemId={slot?.itemId ?? null}
                         quantidade={slot?.quantidade ?? null}
                         selecionado={bauSlotSel === idx}
-                        tamanhoIconeClassName="h-9 w-9"
+                        tamanhoIconeClassName="h-8 w-8"
                         onClick={() => setBauSlotSel(idx)}
                         onMouseEnter={() => setBauSlotHover(idx)}
                         onMouseLeave={() => setBauSlotHover(null)}

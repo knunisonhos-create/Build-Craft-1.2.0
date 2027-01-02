@@ -35,6 +35,7 @@ import {
   bauEstaVazio,
   contarItemNaMochila,
   criarBauTesteInicial,
+  normalizarSlotsBau,
   criarEstadoInventarioInicial,
   descartarSlotMochila,
   desequiparArmaAB,
@@ -906,7 +907,12 @@ function carregarSaveSlot(slotIdx: IndiceSlotSave): SaveLimpo | null {
           ? Object.fromEntries(
               Object.entries(data.bausExtras)
                 .filter(([, arr]) => Array.isArray(arr))
-                .map(([k, arr]) => [k, compactarPilhasEmSlots((arr as unknown[]).map(sanitizarSlotInventario))]),
+                .map(([k, arr]) => [
+                  k,
+                  normalizarSlotsBau(
+                    compactarPilhasEmSlots((arr as unknown[]).map(sanitizarSlotInventario)),
+                  ),
+                ]),
             )
           : undefined,
       progressoVilas: sanitizarEstadoProgressoVilas(data.progressoVilas),
@@ -3796,7 +3802,7 @@ export default function App() {
           if (bauId.startsWith(PREFIXO_BAU_RUINA) && !bausExtrasRef.current[bauId]) {
             const tier = engineRef.current?.obterTierBauRuina(bauId) ?? 1;
             const lootSeed = hashSeed(`${ultimoParamsRef.current?.seed ?? ''}:${bauId}`) & 0x7fffffff;
-            const loot = gerarLootBauRuina(tier, lootSeed);
+            const loot = normalizarSlotsBau(gerarLootBauRuina(tier, lootSeed));
             const proxExtras = { ...bausExtrasRef.current, [bauId]: loot };
             bausExtrasRef.current = proxExtras;
             setBausExtras(proxExtras);
@@ -3825,7 +3831,7 @@ export default function App() {
             const infoCav = engineRef.current?.obterInfoBauCaverna(bauId);
             const prof = infoCav?.profundidade ?? 1;
             const lootSeed = hashSeed(`${ultimoParamsRef.current?.seed ?? ''}:${bauId}`) & 0x7fffffff;
-            const loot = gerarLootBauCaverna(prof, lootSeed);
+            const loot = normalizarSlotsBau(gerarLootBauCaverna(prof, lootSeed));
             const proxExtras = { ...bausExtrasRef.current, [bauId]: loot };
             bausExtrasRef.current = proxExtras;
             setBausExtras(proxExtras);
@@ -4655,11 +4661,20 @@ export default function App() {
         setInventario(invRestaurado);
         engine.definirArmaEquipada(obterArmaAtiva(invRestaurado).itemId);
 
-        const bauRestaurado = Array.isArray(s.bau) ? s.bau : criarBauTesteInicial();
+        const bauRestaurado = Array.isArray(s.bau)
+          ? normalizarSlotsBau(s.bau)
+          : criarBauTesteInicial();
         bauRef.current = bauRestaurado;
         setBau(bauRestaurado);
-        const extrasRestaurados =
-          s.bausExtras && typeof s.bausExtras === 'object' ? { ...s.bausExtras } : {};
+        const extrasRestaurados: Record<string, Array<SlotInventario | null>> =
+          s.bausExtras && typeof s.bausExtras === 'object'
+            ? Object.fromEntries(
+                Object.entries(s.bausExtras).map(([k, v]) => [
+                  k,
+                  Array.isArray(v) ? normalizarSlotsBau(v) : criarBauTesteInicial(),
+                ]),
+              )
+            : {};
         bausExtrasRef.current = extrasRestaurados;
         setBausExtras(extrasRestaurados);
         bauAtivoIdRef.current = 'inicial';
@@ -6652,9 +6667,9 @@ export default function App() {
         if (novoModo) {
           const nome =
             novoModo === 'plano'
-              ? 'Plano (até 5 tiles + coluna)'
+              ? 'Plano (ponte, até 12 tiles · coluna a cada 5)'
               : novoModo === 'escada'
-                ? 'Escada (coluna a cada 4 tiles)'
+                ? 'Escada (coluna a cada 5 tiles)'
                 : 'Parede';
           mostrarAvisoHud(`Modo construção: ${nome}`);
         }

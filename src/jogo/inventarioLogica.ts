@@ -602,7 +602,7 @@ export interface AtributosJogador {
 
 export const SLOTS_MOCHILA_PADRAO = 10;
 export const SLOTS_MOCHILA_MAX = 28;
-export const SLOTS_BAU_TESTE = 16;
+export const SLOTS_BAU_TESTE = 24;
 export const SLOTS_FERRAMENTAS_PADRAO = 2;
 export const SLOTS_FERRAMENTAS_COM_CINTO = 4;
 
@@ -4591,6 +4591,17 @@ export function criarSlotEquipamento(itemId: TipoItemId): SlotInventario {
  */
 export function criarBauTesteInicial(): Array<SlotInventario | null> {
   return Array.from({ length: SLOTS_BAU_TESTE }, () => null);
+}
+
+/** Garante que qualquer baú carregado de saves antigos tenha ao menos SLOTS_BAU_TESTE (24) espaços. */
+export function normalizarSlotsBau(
+  slots: ReadonlyArray<SlotInventario | null>,
+): Array<SlotInventario | null> {
+  if (slots.length >= SLOTS_BAU_TESTE) return slots.slice();
+  return [
+    ...slots,
+    ...Array.from({ length: SLOTS_BAU_TESTE - slots.length }, () => null),
+  ];
 }
 
 export function bauEstaVazio(bau: ReadonlyArray<SlotInventario | null>): boolean {

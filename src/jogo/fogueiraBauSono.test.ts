@@ -3,9 +3,11 @@ import test from 'node:test';
 import {
   CATALOGO_ITENS,
   RECEITAS_MANUAIS,
+  SLOTS_BAU_TESTE,
   bauEstaVazio,
   classificarReceitaCriacao,
   criarBauTesteInicial,
+  normalizarSlotsBau,
   ehEstacaoPosicionavel,
   ehItemPosicionavelConstrucao,
 } from './inventarioLogica';
@@ -56,11 +58,25 @@ test('bau_madeira eh fabricado na mesa de artesanato com madeira e ferro e eh po
 
 test('bauEstaVazio identifica corretamente bau vazio e bau com itens', () => {
   const bau = criarBauTesteInicial();
+  assert.equal(SLOTS_BAU_TESTE, 24);
+  assert.equal(bau.length, 24);
   assert.equal(bauEstaVazio(bau), true);
-  bau[3] = { itemId: 'pedra', quantidade: 2 };
+  bau[23] = { itemId: 'pedra', quantidade: 2 };
   assert.equal(bauEstaVazio(bau), false);
-  bau[3] = null;
+  bau[23] = null;
   assert.equal(bauEstaVazio(bau), true);
+});
+
+test('normalizarSlotsBau expande baus antigos de 16 espacos para 24 preservando itens', () => {
+  const antigo: Array<ReturnType<typeof criarBauTesteInicial>[number]> = Array.from({ length: 16 }, () => null);
+  antigo[0] = { itemId: 'madeira', quantidade: 10 };
+  antigo[15] = { itemId: 'pedra', quantidade: 5 };
+  const migrado = normalizarSlotsBau(antigo);
+  assert.equal(migrado.length, 24);
+  assert.deepEqual(migrado[0], { itemId: 'madeira', quantidade: 10 });
+  assert.deepEqual(migrado[15], { itemId: 'pedra', quantidade: 5 });
+  assert.equal(migrado[16], null);
+  assert.equal(migrado[23], null);
 });
 
 test('estaPertoDeFogueiraAcesa detecta calor apenas de fogueiras acesas no raio', () => {
